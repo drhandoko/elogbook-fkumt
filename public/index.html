@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Logbook Kepaniteraan Klinik — FK UMT & MTMH</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #005f8e;
+  --teal-mid: #0077b6;
+  --teal-light: #e0f0f8;
+  --teal-pale: #f0f7fc;
+  --seafoam: #00a8cc;
+  --gold: #c9a84c;
+  --gold-light: #f5ecd5;
+  --red: #c0392b;
+  --red-light: #fdf0ee;
+  --text: #0d2d40;
+  --text-mid: #3a6278;
+  --text-light: #8aada7;
+  --border: #d4e8e3;
+  --white: #ffffff;
+  --bg: #f5faf8;
+  --shadow: 0 2px 12px rgba(8,80,65,0.08);
+  --shadow-lg: 0 8px 32px rgba(8,80,65,0.12);
+  --radius: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+h1,h2,h3 { font-family: 'Lora', serif; }
+
+/* ── LOGIN ── */
+#login-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #003d5c 0%, #005f8e 60%, #0077b6 100%);
+  padding: 20px;
+}
+.login-card {
+  background: white; border-radius: 16px; padding: 48px 40px; width: 100%; max-width: 420px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.2);
+}
+.login-logo { text-align: center; margin-bottom: 32px; }
+.login-logo h1 { font-size: 22px; color: var(--teal); margin-bottom: 4px; }
+.login-logo p { font-size: 12px; color: var(--text-mid); letter-spacing: 0.5px; }
+.login-logo .umt-badge {
+  display: inline-block; background: var(--teal); color: white;
+  font-size: 10px; font-weight: 600; letter-spacing: 1px;
+  padding: 4px 12px; border-radius: 20px; margin-bottom: 12px;
+}
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-mid); margin-bottom: 6px; letter-spacing: 0.5px; text-transform: uppercase; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+  border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 14px;
+  color: var(--text); transition: border-color 0.2s, box-shadow 0.2s; background: white;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  outline: none; border-color: var(--seafoam); box-shadow: 0 0 0 3px rgba(76,175,150,0.15);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 11px 20px; border-radius: var(--radius); border: none;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s; text-decoration: none;
+}
+.btn-primary { background: var(--teal); color: white; }
+.btn-primary:hover { background: var(--teal-mid); transform: translateY(-1px); box-shadow: var(--shadow); }
+.btn-secondary { background: var(--teal-light); color: var(--teal); }
+.btn-secondary:hover { background: var(--border); }
+.btn-danger { background: var(--red-light); color: var(--red); }
+.btn-danger:hover { background: #fadbd8; }
+.btn-gold { background: var(--gold-light); color: #7d6020; }
+.btn-gold:hover { background: #ecdfc5; }
+.btn-full { width: 100%; justify-content: center; padding: 13px; font-size: 15px; }
+.btn-sm { padding: 7px 12px; font-size: 12px; }
+
+/* ── APP SHELL ── */
+#app-screen { display: none; min-height: 100vh; }
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0; width: 240px;
+  background: var(--teal); color: white; display: flex; flex-direction: column;
+  z-index: 100; overflow-y: auto;
+}
+.sidebar-header { padding: 24px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.sidebar-header h2 { font-size: 16px; color: white; margin-bottom: 2px; }
+.sidebar-header p { font-size: 11px; color: rgba(255,255,255,0.6); }
+.sidebar-user { padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.sidebar-user .user-name { font-size: 13px; font-weight: 600; }
+.sidebar-user .user-role {
+  font-size: 10px; letter-spacing: 0.5px; text-transform: uppercase;
+  background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: 10px;
+  display: inline-block; margin-top: 4px;
+}
+.sidebar-nav { flex: 1; padding: 12px 0; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 20px; font-size: 13px; color: rgba(255,255,255,0.75);
+  cursor: pointer; transition: all 0.15s; border-left: 3px solid transparent;
+}
+.nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+.nav-item.active { background: rgba(255,255,255,0.12); color: white; border-left-color: var(--seafoam); }
+.nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+.sidebar-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+
+.main-content { margin-left: 240px; padding: 28px; min-height: 100vh; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── PAGE HEADER ── */
+.page-header { margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.page-header h2 { font-size: 24px; color: var(--teal); }
+.page-header p { font-size: 13px; color: var(--text-mid); margin-top: 2px; }
+
+/* ── CARDS ── */
+.card { background: white; border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+.card-title { font-size: 13px; font-weight: 600; color: var(--text-mid); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+
+/* ── STATS GRID ── */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: white; border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); border: 1px solid var(--border); text-align: center;
+}
+.stat-num { font-size: 32px; font-family: 'Lora', serif; color: var(--teal); font-weight: 700; }
+.stat-label { font-size: 12px; color: var(--text-mid); margin-top: 4px; }
+
+/* ── TABLE ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: var(--teal-pale); color: var(--teal); font-weight: 600; padding: 10px 12px; text-align: left; font-size: 11px; letter-spacing: 0.3px; text-transform: uppercase; }
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--teal-pale); }
+
+/* ── BADGES ── */
+.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-pending { background: #fef9e7; color: #b7770d; }
+.badge-verified { background: #eafaf1; color: #1e8449; }
+.badge-rejected { background: var(--red-light); color: var(--red); }
+.badge-role-mahasiswa { background: var(--teal-light); color: var(--teal); }
+.badge-role-supervisor { background: var(--gold-light); color: #7d6020; }
+.badge-role-komkordik { background: #eae8f8; color: #4a3f9f; }
+.badge-role-admin { background: #fde8e8; color: #922b21; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  display: none;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: white; border-radius: 14px; padding: 28px; width: 100%; max-width: 520px;
+  max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg);
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.modal-header h3 { font-size: 18px; color: var(--teal); }
+.modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-mid); padding: 4px; }
+
+/* ── STASE CARD ── */
+.stase-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.stase-card {
+  background: white; border-radius: var(--radius); padding: 20px;
+  border: 1.5px solid var(--border); box-shadow: var(--shadow); cursor: pointer;
+  transition: all 0.2s;
+}
+.stase-card:hover { border-color: var(--seafoam); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.stase-card.active-stase { border-color: var(--teal); background: var(--teal-pale); }
+.stase-name { font-family: 'Lora', serif; font-size: 14px; color: var(--teal); font-weight: 600; margin-bottom: 4px; }
+.stase-name-en { font-size: 11px; color: var(--text-light); margin-bottom: 12px; }
+.stase-meta { display: flex; gap: 12px; font-size: 12px; color: var(--text-mid); }
+.stase-progress { margin-top: 10px; }
+.progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-top: 4px; }
+.progress-fill { height: 100%; background: var(--seafoam); border-radius: 2px; transition: width 0.3s; }
+
+/* ── FEELING SELECTOR ── */
+.feeling-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+.feeling-btn {
+  padding: 8px 14px; border-radius: 20px; border: 1.5px solid var(--border);
+  font-size: 13px; cursor: pointer; background: white; transition: all 0.15s;
+}
+.feeling-btn:hover, .feeling-btn.selected { border-color: var(--seafoam); background: var(--teal-light); }
+
+/* ── TABS ── */
+.tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 2px solid var(--border); }
+.tab {
+  padding: 10px 16px; font-size: 13px; font-weight: 500; cursor: pointer;
+  color: var(--text-mid); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s;
+}
+.tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+
+/* ── ALERT ── */
+.alert { padding: 12px 16px; border-radius: var(--radius); font-size: 13px; margin-bottom: 16px; }
+.alert-error { background: var(--red-light); color: var(--red); }
+.alert-success { background: #eafaf1; color: #1e8449; }
+
+/* ── EMPTY STATE ── */
+.empty-state { text-align: center; padding: 48px 24px; color: var(--text-light); }
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+/* ── BOTTOM NAV (mobile) ── */
+.bottom-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+  background: var(--teal); border-top: 1px solid rgba(255,255,255,0.15);
+  padding: 6px 0 env(safe-area-inset-bottom, 6px);
+}
+.bottom-nav-inner { display: flex; justify-content: space-around; align-items: center; }
+.bottom-nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 12px; cursor: pointer; color: rgba(255,255,255,0.65);
+  font-size: 10px; font-weight: 500; border-radius: 8px; transition: all 0.15s;
+  min-width: 56px;
+}
+.bottom-nav-item .bn-icon { font-size: 20px; line-height: 1; }
+.bottom-nav-item.active { color: white; background: rgba(255,255,255,0.15); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .sidebar { display: none !important; }
+  .bottom-nav { display: block; }
+  .main-content { margin-left: 0; padding: 14px 12px 80px; }
+  .login-card { padding: 32px 24px; }
+  .login-logo h1 { font-size: 18px; }
+  .page-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .page-header h2 { font-size: 20px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat-num { font-size: 26px; }
+  .stase-grid { grid-template-columns: 1fr; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .tab { white-space: nowrap; padding: 8px 12px; font-size: 12px; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--radius); }
+  table { min-width: 480px; }
+  th, td { padding: 8px 10px; font-size: 12px; }
+  .modal-overlay { align-items: flex-end; padding: 0; }
+  .modal { border-radius: 16px 16px 0 0; max-height: 92vh; padding: 24px 20px; width: 100%; max-width: 100%; }
+  .btn { min-height: 40px; }
+  .btn-full { min-height: 48px; font-size: 16px; }
+  .card { padding: 14px; }
+  .feeling-btn { padding: 8px 10px; font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .stat-num { font-size: 22px; }
+  .main-content { padding: 10px 10px 80px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:16px">
+        <img src="/img/logo-fk.png" alt="FK UMT" style="height:52px;width:auto;object-fit:contain">
+        <div style="width:1px;height:48px;background:#e0e0e0"></div>
+        <img src="/img/logo-rs.png" alt="MTMH" style="height:44px;width:auto;object-fit:contain">
+      </div>
+      <h1>E-Logbook Kepaniteraan Klinik</h1>
+      <p style="margin-top:4px;font-size:12px;color:var(--text-mid)">FK Universitas Murni Teguh</p>
+      <p style="font-size:12px;color:var(--text-mid)">Murni Teguh Memorial Hospital</p>
+    </div>
+    <div id="login-error" class="alert alert-error" style="display:none"></div>
+    <div class="form-group">
+      <label>Username / NIM</label>
+      <input type="text" id="login-username" placeholder="Masukkan username" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="Masukkan password" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()">Masuk / Sign In</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <img src="/img/logo-fk.png" alt="FK UMT" style="height:32px;width:auto;object-fit:contain;filter:brightness(0) invert(1)">
+        <img src="/img/logo-rs.png" alt="MTMH" style="height:28px;width:auto;object-fit:contain;filter:brightness(0) invert(1)">
+      </div>
+      <h2>E-Logbook Klinik</h2>
+      <p>FK UMT · MTMH</p>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-name" id="sidebar-name">—</div>
+      <div class="user-role" id="sidebar-role">—</div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <button class="btn btn-secondary btn-sm" onclick="openModal('modal-change-password')" style="width:100%;justify-content:center;margin-bottom:8px">🔑 Ganti Password</button>
+      <button class="btn btn-secondary btn-sm" onclick="doLogout()" style="width:100%;justify-content:center">Keluar / Logout</button>
+    </div>
+  </div>
+
+  <main class="main-content">
+    <!-- DASHBOARD -->
+    <div class="page" id="page-dashboard">
+      <div class="page-header">
+        <div><h2>Dashboard</h2><p id="dash-subtitle">Selamat datang</p></div>
+      </div>
+      <div class="stats-grid" id="dash-stats"></div>
+      <div id="dash-pending-section"></div>
+    </div>
+
+    <!-- MY STASE (mahasiswa) -->
+    <div class="page" id="page-stase">
+      <div class="page-header">
+        <div><h2>Stase Saya</h2><p>Daftar rotasi klinik yang sedang & telah dijalani</p></div>
+      </div>
+      <div class="stase-grid" id="stase-list"></div>
+    </div>
+
+    <!-- LOGBOOK (mahasiswa) -->
+    <div class="page" id="page-logbook">
+      <div class="page-header">
+        <div>
+          <h2 id="logbook-title">Logbook</h2>
+          <p id="logbook-subtitle"></p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap" id="logbook-actions"></div>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('kasus')">Kasus</div>
+        <div class="tab" onclick="switchTab('tindakan')">Tindakan</div>
+        <div class="tab" onclick="switchTab('kehadiran')">Kehadiran</div>
+        <div class="tab" onclick="switchTab('refleksi')">Refleksi Mingguan</div>
+        <div class="tab" onclick="switchTab('penilaian')">Penilaian</div>
+        <div class="tab" onclick="switchTab('feedback')">Feedback</div>
+      </div>
+      <div id="tab-kasus" class="tab-content"></div>
+      <div id="tab-tindakan" class="tab-content" style="display:none"></div>
+      <div id="tab-kehadiran" class="tab-content" style="display:none"></div>
+      <div id="tab-refleksi" class="tab-content" style="display:none"></div>
+      <div id="tab-penilaian" class="tab-content" style="display:none"></div>
+      <div id="tab-feedback" class="tab-content" style="display:none"></div>
+    </div>
+
+    <!-- SUPERVISOR VIEW -->
+    <div class="page" id="page-supervisor">
+      <div class="page-header">
+        <div><h2>Mahasiswa Bimbingan</h2><p>Verifikasi logbook dan beri penilaian</p></div>
+      </div>
+      <div id="supervisor-list"></div>
+    </div>
+
+    <!-- KOMKORDIK / ADMIN -->
+    <div class="page" id="page-manage">
+      <div class="page-header">
+        <div><h2>Manajemen</h2><p>Kelola pengguna dan penugasan stase</p></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" onclick="openModal('modal-add-user')">+ Tambah Pengguna</button>
+          <button class="btn btn-secondary" onclick="openModal('modal-assign-stase')">+ Tugaskan Stase</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchManageTab('users')">Pengguna</div>
+        <div class="tab" onclick="switchManageTab('assignments')">Penugasan Stase</div>
+      </div>
+      <div id="manage-users"></div>
+      <div id="manage-assignments" style="display:none"></div>
+    </div>
+  </main>
+
+  <!-- BOTTOM NAV (mobile) -->
+  <div class="bottom-nav" id="bottom-nav">
+    <div class="bottom-nav-inner" id="bottom-nav-inner"></div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-add-kasus">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Tambah Kasus</h3>
+      <button class="modal-close" onclick="closeModal('modal-add-kasus')">×</button>
+    </div>
+    <div class="form-group"><label>Tanggal</label><input type="date" id="kasus-tanggal"></div>
+    <div class="form-group"><label>Diagnosis</label><input type="text" id="kasus-diagnosis" placeholder="Diagnosis utama"></div>
+    <div class="form-group"><label>Cara Masuk</label>
+      <select id="kasus-cara"><option value="">Pilih...</option><option>Poliklinik</option><option>IGD</option><option>Rawat Inap</option><option>Konsultasi</option></select>
+    </div>
+    <div class="form-group"><label>Peran Mahasiswa</label>
+      <select id="kasus-peran"><option value="">Pilih...</option><option>Pengamat</option><option>Dibantu</option><option>Mandiri</option></select>
+    </div>
+    <div class="form-group"><label>Catatan (opsional)</label><textarea id="kasus-catatan" rows="3" placeholder="Catatan tambahan..."></textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-kasus')">Batal</button>
+      <button class="btn btn-primary" onclick="submitKasus()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-tindakan">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Tambah Tindakan</h3>
+      <button class="modal-close" onclick="closeModal('modal-add-tindakan')">×</button>
+    </div>
+    <div class="form-group"><label>Tanggal</label><input type="date" id="tindakan-tanggal"></div>
+    <div class="form-group"><label>Nama Tindakan</label><input type="text" id="tindakan-nama" placeholder="Nama prosedur/tindakan"></div>
+    <div class="form-group"><label>Peran Mahasiswa</label>
+      <select id="tindakan-peran"><option value="">Pilih...</option><option>Pengamat</option><option>Dibantu</option><option>Mandiri</option></select>
+    </div>
+    <div class="form-group"><label>Catatan (opsional)</label><textarea id="tindakan-catatan" rows="3"></textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-tindakan')">Batal</button>
+      <button class="btn btn-primary" onclick="submitTindakan()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-kehadiran">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Input Kehadiran</h3>
+      <button class="modal-close" onclick="closeModal('modal-add-kehadiran')">×</button>
+    </div>
+    <div class="form-group"><label>Tanggal</label><input type="date" id="kehadiran-tanggal"></div>
+    <div class="form-group"><label>Status</label>
+      <select id="kehadiran-hadir"><option value="1">Hadir</option><option value="0">Tidak Hadir</option></select>
+    </div>
+    <div class="form-group"><label>Keterangan (opsional)</label><input type="text" id="kehadiran-ket" placeholder="Contoh: Sakit, Izin..."></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-kehadiran')">Batal</button>
+      <button class="btn btn-primary" onclick="submitKehadiran()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-refleksi">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Refleksi Mingguan</h3>
+      <button class="modal-close" onclick="closeModal('modal-refleksi')">×</button>
+    </div>
+    <div class="form-group"><label>Minggu ke-</label><input type="number" id="refleksi-minggu" min="1" max="52"></div>
+    <div class="form-group">
+      <label>Perasaan Minggu Ini / Feeling This Week</label>
+      <div class="feeling-grid" id="feeling-grid">
+        <button class="feeling-btn" onclick="selectFeeling(this,'Sangat Baik')">😊 Sangat Baik</button>
+        <button class="feeling-btn" onclick="selectFeeling(this,'Baik')">🙂 Baik</button>
+        <button class="feeling-btn" onclick="selectFeeling(this,'Cukup')">😐 Cukup</button>
+        <button class="feeling-btn" onclick="selectFeeling(this,'Kurang')">😕 Kurang</button>
+        <button class="feeling-btn" onclick="selectFeeling(this,'Sangat Kurang')">😞 Sangat Kurang</button>
+      </div>
+    </div>
+    <div class="form-group"><label>Refleksi / Notes</label><textarea id="refleksi-text" rows="4" placeholder="Tuliskan pengalaman, pelajaran, atau hal yang ingin dikembangkan minggu ini..."></textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeModal('modal-refleksi')">Batal</button>
+      <button class="btn btn-primary" onclick="submitRefleksi()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-verify">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="verify-title">Verifikasi Entri</h3>
+      <button class="modal-close" onclick="closeModal('modal-verify')">×</button>
+    </div>
+    <div class="form-group"><label>Catatan Supervisor (opsional)</label><textarea id="verify-catatan" rows="3" placeholder="Catatan atau saran..."></textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-danger" onclick="submitVerify('rejected')">Tolak</button>
+      <button class="btn btn-primary" onclick="submitVerify('verified')">Verifikasi ✓</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-penilaian">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Tambah Penilaian</h3>
+      <button class="modal-close" onclick="closeModal('modal-penilaian')">×</button>
+    </div>
+    <div class="form-group"><label>Jenis Penilaian</label>
+      <select id="penilaian-jenis"><option>DOPS</option><option>Mini-CEX</option><option>Nilai Akhir</option></select>
+    </div>
+    <div class="form-group"><label>Nilai (0-100)</label><input type="number" id="penilaian-nilai" min="0" max="100"></div>
+    <div class="form-group"><label>Catatan</label><textarea id="penilaian-catatan" rows="3"></textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeModal('modal-penilaian')">Batal</button>
+      <button class="btn btn-primary" onclick="submitPenilaian()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-feedback">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Beri Feedback</h3>
+      <button class="modal-close" onclick="closeModal('modal-feedback')">×</button>
+    </div>
+    <div class="form-group"><label>Feedback</label><textarea id="feedback-text" rows="4" placeholder="Tuliskan feedback untuk mahasiswa..."></textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeModal('modal-feedback')">Batal</button>
+      <button class="btn btn-primary" onclick="submitFeedback()">Kirim</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-user">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Tambah Pengguna</h3>
+      <button class="modal-close" onclick="closeModal('modal-add-user')">×</button>
+    </div>
+    <div class="form-group"><label>Nama Lengkap</label><input type="text" id="new-fullname"></div>
+    <div class="form-group"><label>Username</label><input type="text" id="new-username"></div>
+    <div class="form-group"><label>NIM / NIP</label><input type="text" id="new-nimnip"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="new-password"></div>
+    <div class="form-group"><label>Role</label>
+      <select id="new-role">
+        <option value="mahasiswa">Mahasiswa</option>
+        <option value="supervisor">Supervisor</option>
+        <option value="komkordik">Komkordik</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-user')">Batal</button>
+      <button class="btn btn-primary" onclick="submitAddUser()">Tambah</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-assign-stase">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Tugaskan Stase</h3>
+      <button class="modal-close" onclick="closeModal('modal-assign-stase')">×</button>
+    </div>
+    <div class="form-group"><label>Mahasiswa</label><select id="assign-mahasiswa"></select></div>
+    <div class="form-group"><label>Stase</label><select id="assign-stase"></select></div>
+    <div class="form-group"><label>Supervisor</label><select id="assign-supervisor"><option value="">— Tanpa Supervisor —</option></select></div>
+    <div class="form-group"><label>Tanggal Mulai</label><input type="date" id="assign-start"></div>
+    <div class="form-group"><label>Tanggal Selesai</label><input type="date" id="assign-end"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeModal('modal-assign-stase')">Batal</button>
+      <button class="btn btn-primary" onclick="submitAssign()">Tugaskan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GANTI PASSWORD -->
+<div class="modal-overlay" id="modal-change-password">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Ganti Password</h3>
+      <button class="modal-close" onclick="closeModal('modal-change-password')">×</button>
+    </div>
+    <div id="cp-error" class="alert alert-error" style="display:none"></div>
+    <div id="cp-success" class="alert alert-success" style="display:none"></div>
+    <div class="form-group">
+      <label>Password Lama</label>
+      <input type="password" id="cp-old" placeholder="Masukkan password lama">
+    </div>
+    <div class="form-group">
+      <label>Password Baru</label>
+      <input type="password" id="cp-new" placeholder="Minimal 6 karakter">
+    </div>
+    <div class="form-group">
+      <label>Konfirmasi Password Baru</label>
+      <input type="password" id="cp-confirm" placeholder="Ulangi password baru">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeModal('modal-change-password')">Batal</button>
+      <button class="btn btn-primary" onclick="submitChangePassword()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+let currentUser = null;
+let currentAssignment = null;
+let currentTab = 'kasus';
+let verifyTarget = null;
+let penilaianTarget = null;
+let feedbackTarget = null;
+let selectedFeeling = '';
+let allStase = [];
+let allUsers = [];
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+window.onload = async () => {
+  document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  try {
+    const r = await fetch('/api/me');
+    if (r.ok) {
+      const d = await r.json();
+      currentUser = d.user;
+      initApp();
+    }
+  } catch(e) {}
+};
+
+// ── AUTH ───────────────────────────────────────────────────────────────────
+async function doLogin() {
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!username || !password) return showLoginError('Username dan password wajib diisi');
+  const r = await fetch('/api/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({username, password}) });
+  const d = await r.json();
+  if (!r.ok) return showLoginError(d.error || 'Login gagal');
+  currentUser = d.user;
+  initApp();
+}
+
+function showLoginError(msg) {
+  const el = document.getElementById('login-error');
+  el.textContent = msg; el.style.display = 'block';
+}
+
+async function submitChangePassword() {
+  const oldP = document.getElementById('cp-old').value;
+  const newP = document.getElementById('cp-new').value;
+  const confirm = document.getElementById('cp-confirm').value;
+  const errEl = document.getElementById('cp-error');
+  const okEl = document.getElementById('cp-success');
+  errEl.style.display = 'none'; okEl.style.display = 'none';
+  if (!oldP || !newP || !confirm) { errEl.textContent = 'Semua field wajib diisi'; errEl.style.display = 'block'; return; }
+  if (newP !== confirm) { errEl.textContent = 'Konfirmasi password tidak cocok'; errEl.style.display = 'block'; return; }
+  if (newP.length < 6) { errEl.textContent = 'Password baru minimal 6 karakter'; errEl.style.display = 'block'; return; }
+  const r = await fetch('/api/change-password', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ current_password: oldP, new_password: newP }) });
+  const d = await r.json();
+  if (!r.ok) { errEl.textContent = d.error; errEl.style.display = 'block'; return; }
+  okEl.textContent = 'Password berhasil diubah!'; okEl.style.display = 'block';
+  document.getElementById('cp-old').value = '';
+  document.getElementById('cp-new').value = '';
+  document.getElementById('cp-confirm').value = '';
+  setTimeout(() => closeModal('modal-change-password'), 1500);
+}
+
+async function doLogout() {
+  await fetch('/api/logout', { method: 'POST' });
+  location.reload();
+}
+
+// ── APP INIT ───────────────────────────────────────────────────────────────
+async function initApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  document.getElementById('sidebar-name').textContent = currentUser.full_name;
+  document.getElementById('sidebar-role').textContent = roleLabel(currentUser.role);
+
+  const r = await fetch('/api/stase');
+  allStase = await r.json();
+
+  buildNav();
+  navigateTo('dashboard');
+}
+
+function roleLabel(role) {
+  return { mahasiswa: 'Mahasiswa', supervisor: 'Supervisor', komkordik: 'Komkordik', admin: 'Admin' }[role] || role;
+}
+
+function buildNav() {
+  const role = currentUser.role;
+  const items = [{ id: 'dashboard', icon: '🏠', label: 'Dashboard' }];
+  if (role === 'mahasiswa') {
+    items.push({ id: 'stase', icon: '🏥', label: 'Stase' });
+    items.push({ id: 'logbook', icon: '📋', label: 'Logbook' });
+  }
+  if (role === 'supervisor') {
+    items.push({ id: 'supervisor', icon: '👨‍⚕️', label: 'Bimbingan' });
+  }
+  if (['komkordik', 'admin'].includes(role)) {
+    items.push({ id: 'supervisor', icon: '📊', label: 'Logbook' });
+    items.push({ id: 'manage', icon: '⚙️', label: 'Manajemen' });
+  }
+  // Desktop sidebar
+  const nav = document.getElementById('sidebar-nav');
+  nav.innerHTML = items.map(i => `<div class="nav-item" id="nav-${i.id}" onclick="navigateTo('${i.id}')"><span class="icon">${i.icon}</span>${i.label}</div>`).join('');
+  // Mobile bottom nav
+  const bnav = document.getElementById('bottom-nav-inner');
+  bnav.innerHTML = items.map(i => `<div class="bottom-nav-item" id="bn-${i.id}" onclick="navigateTo('${i.id}')"><span class="bn-icon">${i.icon}</span>${i.label}</div>`).join('');
+  // Add logout to bottom nav
+  bnav.innerHTML += `<div class="bottom-nav-item" onclick="doLogout()"><span class="bn-icon">🚪</span>Keluar</div>`;
+}
+
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.bottom-nav-item').forEach(n => n.classList.remove('active'));
+  const pageEl = document.getElementById('page-' + page);
+  const navEl = document.getElementById('nav-' + page);
+  const bnEl = document.getElementById('bn-' + page);
+  if (pageEl) pageEl.classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  if (bnEl) bnEl.classList.add('active');
+
+  if (page === 'dashboard') loadDashboard();
+  if (page === 'stase') loadStasePage();
+  if (page === 'supervisor') loadSupervisorPage();
+  if (page === 'manage') loadManagePage();
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  const role = currentUser.role;
+  document.getElementById('dash-subtitle').textContent = `Selamat datang, ${currentUser.full_name}`;
+  const stats = document.getElementById('dash-stats');
+  const pending = document.getElementById('dash-pending-section');
+
+  if (role === 'mahasiswa') {
+    const [assignments, kasus, tindakan] = await Promise.all([
+      fetch('/api/assignments').then(r=>r.json()),
+      fetch('/api/kasus').then(r=>r.json()),
+      fetch('/api/tindakan').then(r=>r.json())
+    ]);
+    stats.innerHTML = `
+      <div class="stat-card"><div class="stat-num">${assignments.length}</div><div class="stat-label">Stase Ditempuh</div></div>
+      <div class="stat-card"><div class="stat-num">${kasus.length}</div><div class="stat-label">Total Kasus</div></div>
+      <div class="stat-card"><div class="stat-num">${kasus.filter(k=>k.status_verifikasi==='verified').length}</div><div class="stat-label">Kasus Terverifikasi</div></div>
+      <div class="stat-card"><div class="stat-num">${tindakan.length}</div><div class="stat-label">Total Tindakan</div></div>
+    `;
+    pending.innerHTML = '';
+  } else if (role === 'supervisor') {
+    const [assignments, kasus, tindakan] = await Promise.all([
+      fetch('/api/assignments').then(r=>r.json()),
+      fetch('/api/kasus').then(r=>r.json()),
+      fetch('/api/tindakan').then(r=>r.json())
+    ]);
+    const pendingK = kasus.filter(k=>k.status_verifikasi==='pending').length;
+    const pendingT = tindakan.filter(t=>t.status_verifikasi==='pending').length;
+    stats.innerHTML = `
+      <div class="stat-card"><div class="stat-num">${assignments.length}</div><div class="stat-label">Mahasiswa Bimbingan</div></div>
+      <div class="stat-card"><div class="stat-num">${pendingK + pendingT}</div><div class="stat-label">Menunggu Verifikasi</div></div>
+      <div class="stat-card"><div class="stat-num">${kasus.filter(k=>k.status_verifikasi==='verified').length}</div><div class="stat-label">Kasus Diverifikasi</div></div>
+    `;
+    if (pendingK + pendingT > 0) {
+      pending.innerHTML = `<div class="card"><p style="color:var(--gold);font-weight:600">⚠️ Ada ${pendingK + pendingT} entri menunggu verifikasi Anda.</p><button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="navigateTo('supervisor')">Lihat Sekarang</button></div>`;
+    }
+  } else {
+    const [users, assignments] = await Promise.all([
+      fetch('/api/users').then(r=>r.json()),
+      fetch('/api/assignments').then(r=>r.json())
+    ]);
+    stats.innerHTML = `
+      <div class="stat-card"><div class="stat-num">${users.filter(u=>u.role==='mahasiswa').length}</div><div class="stat-label">Mahasiswa</div></div>
+      <div class="stat-card"><div class="stat-num">${users.filter(u=>u.role==='supervisor').length}</div><div class="stat-label">Supervisor</div></div>
+      <div class="stat-card"><div class="stat-num">${assignments.length}</div><div class="stat-label">Penugasan Stase</div></div>
+      <div class="stat-card"><div class="stat-num">${users.length}</div><div class="stat-label">Total Pengguna</div></div>
+    `;
+    pending.innerHTML = '';
+  }
+}
+
+// ── STASE PAGE ─────────────────────────────────────────────────────────────
+async function loadStasePage() {
+  const assignments = await fetch('/api/assignments').then(r => r.json());
+  const container = document.getElementById('stase-list');
+  if (!assignments.length) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">🏥</div><p>Belum ada stase yang ditugaskan.<br>Hubungi Komkordik untuk penugasan stase.</p></div>`;
+    return;
+  }
+  container.innerHTML = assignments.map(a => `
+    <div class="stase-card" onclick="openLogbook(${a.id}, '${a.stase_name}', '${a.name_en}')">
+      <div class="stase-name">${a.stase_name}</div>
+      <div class="stase-name-en">${a.name_en}</div>
+      <div class="stase-meta">
+        <span>⏱ ${a.duration_weeks} minggu</span>
+        <span>👨‍⚕️ ${a.supervisor_name || 'Belum ditentukan'}</span>
+      </div>
+      <div class="stase-meta" style="margin-top:4px">
+        <span>📅 ${a.start_date || '-'} — ${a.end_date || '-'}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openLogbook(assignmentId, staseName, staseEn) {
+  currentAssignment = assignmentId;
+  document.getElementById('logbook-title').textContent = staseName;
+  document.getElementById('logbook-subtitle').textContent = staseEn;
+  const actions = document.getElementById('logbook-actions');
+  actions.innerHTML = `<a href="/api/export/pdf/${assignmentId}" target="_blank" class="btn btn-gold">📄 Export PDF</a>`;
+  navigateTo('logbook');
+  switchTab('kasus');
+}
+
+// ── TABS ───────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tabs .tab').forEach((t, i) => {
+    const tabs = ['kasus','tindakan','kehadiran','refleksi','penilaian','feedback'];
+    t.classList.toggle('active', tabs[i] === tab);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+  document.getElementById('tab-' + tab).style.display = 'block';
+
+  if (!currentAssignment) return;
+  if (tab === 'kasus') loadKasus();
+  if (tab === 'tindakan') loadTindakan();
+  if (tab === 'kehadiran') loadKehadiran();
+  if (tab === 'refleksi') loadRefleksi();
+  if (tab === 'penilaian') loadPenilaian();
+  if (tab === 'feedback') loadFeedback();
+}
+
+// ── KASUS ──────────────────────────────────────────────────────────────────
+async function loadKasus() {
+  const role = currentUser.role;
+  const url = currentAssignment ? `/api/kasus?assignment_id=${currentAssignment}` : '/api/kasus';
+  const data = await fetch(url).then(r => r.json());
+  const container = document.getElementById('tab-kasus');
+  let html = '';
+  if (['mahasiswa', 'supervisor', 'komkordik', 'admin'].includes(role)) {
+    html += `<div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">`;
+    if (['mahasiswa','supervisor','komkordik','admin'].includes(role))
+      html += `<button class="btn btn-primary btn-sm" onclick="openModal('modal-add-kasus')">+ Tambah Kasus</button>`;
+    html += `</div>`;
+  }
+  if (!data.length) { html += `<div class="empty-state"><div class="icon">📋</div><p>Belum ada kasus yang dicatat.</p></div>`; }
+  else {
+    html += `<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Diagnosis</th><th>Cara Masuk</th><th>Peran</th><th>Status</th><th>Verifier</th><th>Aksi</th></tr></thead><tbody>`;
+    data.forEach(k => {
+      html += `<tr>
+        <td>${k.tanggal}</td>
+        <td>${k.diagnosis}</td>
+        <td>${k.cara_masuk || '-'}</td>
+        <td>${k.peran || '-'}</td>
+        <td><span class="badge badge-${k.status_verifikasi}">${k.status_verifikasi}</span></td>
+        <td>${k.verifier_name || '-'}</td>
+        <td style="display:flex;gap:4px;flex-wrap:wrap">`;
+      if (['supervisor','komkordik','admin'].includes(role) && k.status_verifikasi === 'pending')
+        html += `<button class="btn btn-secondary btn-sm" onclick="openVerify('kasus',${k.id},'${k.diagnosis}')">Verifikasi</button>`;
+      if (role === 'mahasiswa' && k.status_verifikasi === 'pending')
+        html += `<button class="btn btn-danger btn-sm" onclick="deleteEntry('kasus',${k.id})">Hapus</button>`;
+      html += `</td></tr>`;
+    });
+    html += `</tbody></table></div>`;
+  }
+  container.innerHTML = html;
+}
+
+async function submitKasus() {
+  const body = {
+    assignment_id: currentAssignment,
+    tanggal: document.getElementById('kasus-tanggal').value,
+    diagnosis: document.getElementById('kasus-diagnosis').value,
+    cara_masuk: document.getElementById('kasus-cara').value,
+    peran: document.getElementById('kasus-peran').value,
+    catatan: document.getElementById('kasus-catatan').value
+  };
+  if (!body.tanggal || !body.diagnosis) return alert('Tanggal dan diagnosis wajib diisi');
+  await fetch('/api/kasus', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  closeModal('modal-add-kasus');
+  loadKasus();
+}
+
+// ── TINDAKAN ───────────────────────────────────────────────────────────────
+async function loadTindakan() {
+  const url = currentAssignment ? `/api/tindakan?assignment_id=${currentAssignment}` : '/api/tindakan';
+  const data = await fetch(url).then(r => r.json());
+  const container = document.getElementById('tab-tindakan');
+  let html = `<div style="margin-bottom:12px"><button class="btn btn-primary btn-sm" onclick="openModal('modal-add-tindakan')">+ Tambah Tindakan</button></div>`;
+  if (!data.length) { html += `<div class="empty-state"><div class="icon">🩺</div><p>Belum ada tindakan yang dicatat.</p></div>`; }
+  else {
+    html += `<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Tindakan</th><th>Peran</th><th>Status</th><th>Aksi</th></tr></thead><tbody>`;
+    data.forEach(t => {
+      html += `<tr><td>${t.tanggal}</td><td>${t.nama_tindakan}</td><td>${t.peran||'-'}</td><td><span class="badge badge-${t.status_verifikasi}">${t.status_verifikasi}</span></td><td style="display:flex;gap:4px">`;
+      if (['supervisor','komkordik','admin'].includes(currentUser.role) && t.status_verifikasi === 'pending')
+        html += `<button class="btn btn-secondary btn-sm" onclick="openVerify('tindakan',${t.id},'${t.nama_tindakan}')">Verifikasi</button>`;
+      if (currentUser.role === 'mahasiswa' && t.status_verifikasi === 'pending')
+        html += `<button class="btn btn-danger btn-sm" onclick="deleteEntry('tindakan',${t.id})">Hapus</button>`;
+      html += `</td></tr>`;
+    });
+    html += `</tbody></table></div>`;
+  }
+  container.innerHTML = html;
+}
+
+async function submitTindakan() {
+  const body = {
+    assignment_id: currentAssignment,
+    tanggal: document.getElementById('tindakan-tanggal').value,
+    nama_tindakan: document.getElementById('tindakan-nama').value,
+    peran: document.getElementById('tindakan-peran').value,
+    catatan: document.getElementById('tindakan-catatan').value
+  };
+  if (!body.tanggal || !body.nama_tindakan) return alert('Tanggal dan nama tindakan wajib diisi');
+  await fetch('/api/tindakan', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  closeModal('modal-add-tindakan');
+  loadTindakan();
+}
+
+// ── KEHADIRAN ──────────────────────────────────────────────────────────────
+async function loadKehadiran() {
+  const data = await fetch(`/api/kehadiran?assignment_id=${currentAssignment}`).then(r => r.json());
+  const container = document.getElementById('tab-kehadiran');
+  const hadir = data.filter(k => k.hadir).length;
+  let html = `
+    <div style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <div class="card" style="display:inline-block;padding:12px 20px"><strong>${hadir}</strong> hari hadir dari <strong>${data.length}</strong> hari tercatat</div>
+      <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-kehadiran')">+ Input Kehadiran</button>
+    </div>`;
+  if (!data.length) html += `<div class="empty-state"><div class="icon">📅</div><p>Belum ada data kehadiran.</p></div>`;
+  else {
+    html += `<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>`;
+    data.forEach(k => {
+      html += `<tr><td>${k.tanggal}</td><td><span class="badge ${k.hadir ? 'badge-verified' : 'badge-rejected'}">${k.hadir ? '✓ Hadir' : '✗ Tidak Hadir'}</span></td><td>${k.keterangan||'-'}</td></tr>`;
+    });
+    html += `</tbody></table></div>`;
+  }
+  container.innerHTML = html;
+}
+
+async function submitKehadiran() {
+  const body = {
+    assignment_id: currentAssignment,
+    tanggal: document.getElementById('kehadiran-tanggal').value,
+    hadir: document.getElementById('kehadiran-hadir').value === '1',
+    keterangan: document.getElementById('kehadiran-ket').value
+  };
+  await fetch('/api/kehadiran', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  closeModal('modal-add-kehadiran');
+  loadKehadiran();
+}
+
+// ── REFLEKSI ───────────────────────────────────────────────────────────────
+async function loadRefleksi() {
+  const data = await fetch(`/api/refleksi?assignment_id=${currentAssignment}`).then(r => r.json());
+  const container = document.getElementById('tab-refleksi');
+  let html = `<div style="margin-bottom:12px"><button class="btn btn-primary btn-sm" onclick="openModal('modal-refleksi')">+ Tambah Refleksi</button></div>`;
+  if (!data.length) html += `<div class="empty-state"><div class="icon">💭</div><p>Belum ada refleksi mingguan.</p></div>`;
+  else {
+    html += data.map(r => `
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong>Minggu ke-${r.minggu_ke}</strong>
+          <span class="badge badge-pending">${r.perasaan || '-'}</span>
+        </div>
+        <p style="font-size:13px;color:var(--text-mid)">${r.refleksi || '-'}</p>
+      </div>
+    `).join('');
+  }
+  container.innerHTML = html;
+}
+
+function selectFeeling(btn, feeling) {
+  document.querySelectorAll('.feeling-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedFeeling = feeling;
+}
+
+async function submitRefleksi() {
+  const body = {
+    assignment_id: currentAssignment,
+    minggu_ke: document.getElementById('refleksi-minggu').value,
+    perasaan: selectedFeeling,
+    refleksi: document.getElementById('refleksi-text').value
+  };
+  await fetch('/api/refleksi', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  closeModal('modal-refleksi');
+  loadRefleksi();
+}
+
+// ── PENILAIAN ──────────────────────────────────────────────────────────────
+async function loadPenilaian() {
+  const data = await fetch(`/api/penilaian?assignment_id=${currentAssignment}`).then(r => r.json());
+  const container = document.getElementById('tab-penilaian');
+  let html = '';
+  if (['supervisor','komkordik','admin'].includes(currentUser.role)) {
+    html += `<div style="margin-bottom:12px"><button class="btn btn-primary btn-sm" onclick="openPenilaian()">+ Tambah Penilaian</button></div>`;
+  }
+  if (!data.length) html += `<div class="empty-state"><div class="icon">📊</div><p>Belum ada penilaian.</p></div>`;
+  else {
+    html += `<div class="table-wrap"><table><thead><tr><th>Jenis</th><th>Nilai</th><th>Supervisor</th><th>Tanggal</th><th>Catatan</th></tr></thead><tbody>`;
+    data.forEach(p => {
+      html += `<tr><td><span class="badge badge-role-komkordik">${p.jenis}</span></td><td><strong>${p.nilai}</strong></td><td>${p.supervisor_name}</td><td>${p.created_at.substring(0,10)}</td><td>${p.catatan||'-'}</td></tr>`;
+    });
+    html += `</tbody></table></div>`;
+  }
+  container.innerHTML = html;
+}
+
+function openPenilaian() {
+  penilaianTarget = currentAssignment;
+  openModal('modal-penilaian');
+}
+
+async function submitPenilaian() {
+  const assignment = await fetch('/api/assignments').then(r => r.json());
+  const a = assignment.find(x => x.id == currentAssignment);
+  const body = {
+    assignment_id: currentAssignment,
+    mahasiswa_id: a ? a.mahasiswa_id : null,
+    jenis: document.getElementById('penilaian-jenis').value,
+    nilai: document.getElementById('penilaian-nilai').value,
+    catatan: document.getElementById('penilaian-catatan').value
+  };
+  await fetch('/api/penilaian', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  closeModal('modal-penilaian');
+  loadPenilaian();
+}
+
+// ── FEEDBACK ───────────────────────────────────────────────────────────────
+async function loadFeedback() {
+  const data = await fetch(`/api/feedback?assignment_id=${currentAssignment}`).then(r => r.json());
+  const container = document.getElementById('tab-feedback');
+  let html = '';
+  if (['supervisor','komkordik','admin'].includes(currentUser.role))
+    html += `<div style="margin-bottom:12px"><button class="btn btn-primary btn-sm" onclick="openFeedback()">+ Beri Feedback</button></div>`;
+  if (!data.length) html += `<div class="empty-state"><div class="icon">💬</div><p>Belum ada feedback.</p></div>`;
+  else html += data.map(f => `
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <strong style="font-size:13px">${f.supervisor_name}</strong>
+        <span style="font-size:11px;color:var(--text-light)">${f.created_at.substring(0,10)}</span>
+      </div>
+      <p style="font-size:13px;color:var(--text-mid)">${f.feedback}</p>
+    </div>
+  `).join('');
+  container.innerHTML = html;
+}
+
+function openFeedback() {
+  feedbackTarget = currentAssignment;
+  openModal('modal-feedback');
+}
+
+async function submitFeedback() {
+  const assignments = await fetch('/api/assignments').then(r => r.json());
+  const a = assignments.find(x => x.id == currentAssignment);
+  const body = {
+    assignment_id: currentAssignment,
+    mahasiswa_id: a ? a.mahasiswa_id : null,
+    feedback: document.getElementById('feedback-text').value
+  };
+  await fetch('/api/feedback', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  closeModal('modal-feedback');
+  loadFeedback();
+}
+
+// ── VERIFY ─────────────────────────────────────────────────────────────────
+function openVerify(type, id, label) {
+  verifyTarget = { type, id };
+  document.getElementById('verify-title').textContent = `Verifikasi: ${label}`;
+  document.getElementById('verify-catatan').value = '';
+  openModal('modal-verify');
+}
+
+async function submitVerify(status) {
+  if (!verifyTarget) return;
+  const endpoint = `/api/${verifyTarget.type}/${verifyTarget.id}/verify`;
+  await fetch(endpoint, {
+    method: 'PATCH',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ status, catatan_supervisor: document.getElementById('verify-catatan').value })
+  });
+  closeModal('modal-verify');
+  if (verifyTarget.type === 'kasus') loadKasus();
+  else loadTindakan();
+}
+
+async function deleteEntry(type, id) {
+  if (!confirm('Hapus entri ini?')) return;
+  await fetch(`/api/${type}/${id}`, { method: 'DELETE' });
+  if (type === 'kasus') loadKasus();
+  else loadTindakan();
+}
+
+// ── SUPERVISOR PAGE ────────────────────────────────────────────────────────
+async function loadSupervisorPage() {
+  const assignments = await fetch('/api/assignments').then(r => r.json());
+  const container = document.getElementById('supervisor-list');
+  if (!assignments.length) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">👨‍⚕️</div><p>Tidak ada mahasiswa bimbingan.</p></div>`;
+    return;
+  }
+  container.innerHTML = assignments.map(a => `
+    <div class="card" style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div>
+        <strong>${a.mahasiswa_name || a.supervisor_name}</strong>
+        <span style="font-size:11px;color:var(--text-mid);margin-left:8px">${a.nim_nip || ''}</span>
+        <div style="font-size:12px;color:var(--text-mid);margin-top:4px">${a.stase_name} · ${a.duration_weeks} minggu</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" onclick="openLogbookSupervisor(${a.id}, '${(a.mahasiswa_name||'').replace(/'/g,"\\'")}', '${a.stase_name.replace(/'/g,"\\'")}')">Buka Logbook</button>
+        <a href="/api/export/pdf/${a.id}" target="_blank" class="btn btn-gold btn-sm">📄 PDF</a>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openLogbookSupervisor(assignmentId, mahasiswaName, staseName) {
+  currentAssignment = assignmentId;
+  document.getElementById('logbook-title').textContent = `${mahasiswaName} — ${staseName}`;
+  document.getElementById('logbook-subtitle').textContent = 'Supervisor view';
+  document.getElementById('logbook-actions').innerHTML = `<a href="/api/export/pdf/${assignmentId}" target="_blank" class="btn btn-gold">📄 Export PDF</a>`;
+  navigateTo('logbook');
+  switchTab('kasus');
+}
+
+// ── MANAGE PAGE ────────────────────────────────────────────────────────────
+async function loadManagePage() {
+  await loadManageUsers();
+  await loadManageAssignments();
+  await populateAssignModal();
+}
+
+function switchManageTab(tab) {
+  document.querySelectorAll('#page-manage .tabs .tab').forEach((t, i) => {
+    t.classList.toggle('active', ['users','assignments'][i] === tab);
+  });
+  document.getElementById('manage-users').style.display = tab === 'users' ? 'block' : 'none';
+  document.getElementById('manage-assignments').style.display = tab === 'assignments' ? 'block' : 'none';
+}
+
+async function loadManageUsers() {
+  const users = await fetch('/api/users').then(r => r.json());
+  allUsers = users;
+  const container = document.getElementById('manage-users');
+  container.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Nama</th><th>Username</th><th>NIM/NIP</th><th>Role</th><th>Aksi</th></tr></thead><tbody>` +
+    users.map(u => `<tr><td>${u.full_name}</td><td>${u.username}</td><td>${u.nim_nip||'-'}</td><td><span class="badge badge-role-${u.role}">${roleLabel(u.role)}</span></td><td>${u.username !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">Hapus</button>` : ''}</td></tr>`).join('') +
+    `</tbody></table></div>`;
+}
+
+async function loadManageAssignments() {
+  const assignments = await fetch('/api/assignments').then(r => r.json());
+  const container = document.getElementById('manage-assignments');
+  container.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Mahasiswa</th><th>NIM</th><th>Stase</th><th>Supervisor</th><th>Mulai</th><th>Selesai</th><th>PDF</th></tr></thead><tbody>` +
+    assignments.map(a => `<tr><td>${a.mahasiswa_name}</td><td>${a.nim_nip||'-'}</td><td>${a.stase_name}</td><td>${a.supervisor_name||'-'}</td><td>${a.start_date||'-'}</td><td>${a.end_date||'-'}</td><td><a href="/api/export/pdf/${a.id}" target="_blank" class="btn btn-gold btn-sm">PDF</a></td></tr>`).join('') +
+    `</tbody></table></div>`;
+}
+
+async function populateAssignModal() {
+  const users = allUsers.length ? allUsers : await fetch('/api/users').then(r => r.json());
+  const mahasiswaEl = document.getElementById('assign-mahasiswa');
+  const supervisorEl = document.getElementById('assign-supervisor');
+  const staseEl = document.getElementById('assign-stase');
+  mahasiswaEl.innerHTML = users.filter(u => u.role === 'mahasiswa').map(u => `<option value="${u.id}">${u.full_name} (${u.nim_nip||'—'})</option>`).join('');
+  supervisorEl.innerHTML = `<option value="">— Tanpa Supervisor —</option>` + users.filter(u => u.role === 'supervisor').map(u => `<option value="${u.id}">${u.full_name}</option>`).join('');
+  staseEl.innerHTML = allStase.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+}
+
+async function submitAddUser() {
+  const body = {
+    full_name: document.getElementById('new-fullname').value,
+    username: document.getElementById('new-username').value,
+    nim_nip: document.getElementById('new-nimnip').value,
+    password: document.getElementById('new-password').value,
+    role: document.getElementById('new-role').value
+  };
+  const r = await fetch('/api/users', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const d = await r.json();
+  if (!r.ok) return alert(d.error);
+  closeModal('modal-add-user');
+  loadManagePage();
+}
+
+async function deleteUser(id) {
+  if (!confirm('Hapus pengguna ini?')) return;
+  await fetch('/api/users/' + id, { method: 'DELETE' });
+  loadManageUsers();
+}
+
+async function submitAssign() {
+  const body = {
+    mahasiswa_id: document.getElementById('assign-mahasiswa').value,
+    stase_id: document.getElementById('assign-stase').value,
+    supervisor_id: document.getElementById('assign-supervisor').value || null,
+    start_date: document.getElementById('assign-start').value || null,
+    end_date: document.getElementById('assign-end').value || null
+  };
+  await fetch('/api/assignments', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  closeModal('modal-assign-stase');
+  loadManagePage();
+}
+
+// ── MODAL HELPERS ──────────────────────────────────────────────────────────
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  if (id === 'modal-assign-stase') populateAssignModal();
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-overlay')) e.target.classList.remove('open');
+});
+</script>
+</body>
+</html>
